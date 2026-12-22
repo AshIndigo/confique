@@ -4,12 +4,10 @@
 use std::fmt::{self, Write};
 
 use crate::{
-    Config,
-    template::{self, Formatter},
     meta::Expr,
+    template::{self, Formatter},
+    Config,
 };
-
-
 
 /// Options for generating a JSON5 template.
 #[non_exhaustive]
@@ -147,9 +145,10 @@ impl Formatter for Json5Formatter {
     }
 
     fn field(&mut self, name: &str, value: Option<&'static Expr>) {
+        self.emit_indentation();
         match value.map(PrintExpr) {
-            None => format_args!("{name}: ,"),
-            Some(v) => format_args!("{name}: {v},"),
+            None => writeln!(self.buffer, "{name}: ,").unwrap(),
+            Some(v) => writeln!(self.buffer, "{name}: {v},").unwrap(),
         };
     }
 
@@ -224,7 +223,10 @@ mod tests {
         let mut options = FormatOptions::default();
         options.general.env_keys = false;
         let out = template::<test_utils::example1::Conf>(options);
-        assert!(!out.contains("environment variable"), "env keys in output:\n{out}");
+        assert!(
+            !out.contains("environment variable"),
+            "env keys in output:\n{out}"
+        );
     }
 
     #[test]

@@ -9,8 +9,6 @@ use crate::{
     Config,
 };
 
-
-
 /// Options for generating a YAML template.
 #[non_exhaustive]
 pub struct FormatOptions {
@@ -29,7 +27,6 @@ impl Default for FormatOptions {
         }
     }
 }
-
 
 /// Formats the configuration description as a YAML file.
 ///
@@ -140,9 +137,10 @@ impl Formatter for YamlFormatter {
     }
 
     fn field(&mut self, name: &str, value: Option<&'static Expr>) {
+        self.emit_indentation();
         match value.map(PrintExpr) {
-            None => format_args!("{name}:"),
-            Some(v) => format_args!("{name}: {v}"),
+            None => writeln!(self.buffer, "{name}:").unwrap(),
+            Some(v) => writeln!(self.buffer, "{name}: {v}").unwrap(),
         };
     }
 
@@ -214,8 +212,8 @@ impl fmt::Display for PrintExpr<'_> {
 
             // All these other types can simply be serialized as is.
             Expr::Str(_) | Expr::Float(_) | Expr::Integer(_) | Expr::Bool(_) => {
-                let out = serde_yaml::to_string(&self.0)
-                    .expect("string serialization to YAML failed");
+                let out =
+                    serde_yaml::to_string(&self.0).expect("string serialization to YAML failed");
 
                 // Unfortunately, `serde_yaml` cannot serialize these values on its own
                 // without embedding them in a full document (starting with `---` and
@@ -229,13 +227,12 @@ impl fmt::Display for PrintExpr<'_> {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_str_eq;
 
-    use crate::test_utils::{self, include_format_output};
     use super::{template, FormatOptions};
+    use crate::test_utils::{self, include_format_output};
 
 
     #[test]
@@ -257,7 +254,10 @@ mod tests {
         let mut options = FormatOptions::default();
         options.general.env_keys = false;
         let out = template::<test_utils::example1::Conf>(options);
-        assert!(!out.contains("environment variable"), "env keys in output:\n{out}");
+        assert!(
+            !out.contains("environment variable"),
+            "env keys in output:\n{out}"
+        );
     }
 
     #[test]

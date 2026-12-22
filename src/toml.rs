@@ -138,9 +138,10 @@ impl Formatter for TomlFormatter {
     }
 
     fn field(&mut self, name: &str, value: Option<&'static Expr>) {
+        self.emit_indentation();
         match value.map(PrintExpr) {
-            None => format_args!("{name} ="),
-            Some(v) => format_args!("{name} = {v}"),
+            None => writeln!(self.buffer, "{name} =").unwrap(),
+            Some(v) => writeln!(self.buffer,"{name} = {v}").unwrap(),
         };
     }
 
