@@ -146,6 +146,13 @@ impl Formatter for Json5Formatter {
         };
     }
 
+    fn field(&mut self, name: &str, value: Option<&'static Expr>) {
+        match value.map(PrintExpr) {
+            None => format_args!("{name}: ,"),
+            Some(v) => format_args!("{name}: {v},"),
+        };
+    }
+
     fn start_nested(&mut self, name: &'static str, doc: &[&'static str]) {
         doc.iter().for_each(|doc| self.comment(doc));
         self.emit_indentation();

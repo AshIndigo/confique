@@ -30,6 +30,9 @@ pub(crate) trait Formatter {
     /// Write a commented-out field with optional value, e.g. `format!("#{name} = {value}")`.
     fn disabled_field(&mut self, name: &'static str, value: Option<&'static Expr>);
 
+    /// Write a field with optional value, e.g. `format!("{name} = {value}")`.
+    fn field(&mut self, name: &'static str, value: Option<&'static Expr>);
+
     /// Start a nested configuration section with the given name.
     fn start_nested(&mut self, name: &'static str, doc: &[&'static str]);
 
@@ -204,7 +207,7 @@ fn format_impl(out: &mut impl Formatter, meta: &Meta, options: &FormatOptions) {
                 }
 
                 // Emit the actual line with the name and optional value
-                out.disabled_field(field.name, default.as_ref());
+                out.field(field.name, default.as_ref());
             }
         }
     }
